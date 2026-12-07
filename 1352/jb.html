@@ -153,5 +153,77 @@
     }, 3000);
 })();
 </script>
+<script>
+/* PSPulse language toggle: EN / ES. Plain ES5 for the PS4 browser. Offline, no external service. */
+(function () {
+    var DICT = {"Pick the host matching the firmware installed on your PlayStation 4.": "Elige el host que coincida con el firmware instalado en tu PlayStation 4.", "Select the GoldHEN version to cache and use with the PSFree host.": "Selecciona la versión de GoldHEN para guardar en caché y usar con el host PSFree.", "Select the GoldHEN version to cache and use with the PSFree 9.xx host.": "Selecciona la versión de GoldHEN para guardar en caché y usar con el host PSFree 9.xx.", "Select the GoldHEN version to cache and use. The CSSFontFace host supports PS4 firmware 6.00-11.02.": "Selecciona la versión de GoldHEN para guardar en caché y usar. El host CSSFontFace es compatible con el firmware 6.00-11.02 de PS4.", "Latest release with improved stability, new features, and better compatibility. Recommended for most users.": "Última versión con mayor estabilidad, nuevas funciones y mejor compatibilidad. Recomendada para la mayoría de usuarios.", "Previous stable release with proven reliability. Choose this if the latest version causes issues or you prefer maximum stability.": "Versión estable anterior con fiabilidad comprobada. Elígela si la última versión causa problemas o prefieres la máxima estabilidad.", "WebKit research host by PlayStation Pulse.": "Host de investigación WebKit de PlayStation Pulse.", "WebKit + afterglow kernel host by PlayStation Pulse.": "Host de WebKit y kernel afterglow de PlayStation Pulse.", "Offline auto GoldHEN loader by PlayStation Pulse.": "Cargador automático de GoldHEN sin conexión de PlayStation Pulse.", "Online and offline Lapse auto GoldHEN by PlayStation Pulse.": "GoldHEN automático Lapse en línea y sin conexión de PlayStation Pulse.", "8 host routes detected": "8 rutas de host detectadas", "checking offline menu cache": "comprobando la caché del menú sin conexión", "Checking offline cache...": "Comprobando la caché sin conexión...", "Initializing cache system...": "Inicializando el sistema de caché...", "Loading.. Please Wait !!!": "Cargando... Por favor espera !!!", "Loading... Please Wait": "Cargando... Por favor espera", "loading jailbreak...": "cargando jailbreak...", "loading lapse chain...": "cargando cadena lapse...", "loading poops chain...": "cargando cadena poops...", "detecting firmware...": "detectando firmware...", "downloading host files": "descargando archivos del host", "webkit chain ready": "cadena webkit lista", "slopkit chain ready": "cadena slopkit lista", "afterglow kernel stage ready": "etapa del kernel afterglow lista", "afterglow chain ready": "cadena afterglow lista", "goldhen v2.4b18.14 staged": "goldhen v2.4b18.14 preparado", "goldhen v2.4b18.10 staged": "goldhen v2.4b18.10 preparado", "offline cache ready": "caché sin conexión lista", "exploit chain ready": "cadena de exploit lista", "psfree 1.7 chain ready": "cadena psfree 1.7 lista", "cssfontface chain ready": "cadena cssfontface lista", "2 builds available": "2 versiones disponibles", "Available versions": "Versiones disponibles", "Available routes": "Rutas disponibles", "Ready. Awaiting execution...": "Listo. Esperando ejecución...", "Ready to Jailbreak": "Listo para Jailbreak", "Successful attempts:": "Intentos exitosos:", "Unsuccessful attempts:": "Intentos fallidos:", "Dedicated host // utility payloads": "Host dedicado // payloads de utilidad", "Afterglow GoldHEN // offline host": "Afterglow GoldHEN // host sin conexión", "SlopKit GoldHEN // offline host": "SlopKit GoldHEN // host sin conexión", "SlopKit WebKit // current build": "SlopKit WebKit // versión actual", "offline cache": "caché sin conexión", "cache update": "actualización de caché", "Exploit output": "Salida del exploit", "Exploit control": "Control del exploit", "Kernel chain": "Cadena del kernel", "Auto Jailbreak": "Jailbreak automático", "AppCache Install": "Instalar AppCache", "History Blocker": "Bloqueador de historial", "Disable Updates": "Desactivar actualizaciones", "Enable Updates": "Activar actualizaciones", "FTP Server": "Servidor FTP", "Kernel Clock": "Reloj del kernel", "Running on:": "Ejecutándose en:", "[ SELECT ]": "[ SELECCIONAR ]", "Choose": "Elige", "version": "versión", "Latest": "Última", "Stable": "Estable", "Reload": "Recargar", "Backup": "Copia de seguridad", "Restore": "Restaurar", "Pass:": "Éxitos:", "Fail:": "Fallos:", "Loading": "Cargando", "ready": "listo", "move": "mover", "select": "seleccionar"};
+    var keys = [];
+    var k;
+    for (k in DICT) { if (DICT.hasOwnProperty(k)) { keys.push(k); } }
+    keys.sort(function (a, b) { return b.length - a.length; });
+    var REV = {};
+    var i;
+    for (i = 0; i < keys.length; i++) { REV[DICT[keys[i]]] = keys[i]; }
+    var revKeys = [];
+    for (k in REV) { if (REV.hasOwnProperty(k)) { revKeys.push(k); } }
+    revKeys.sort(function (a, b) { return b.length - a.length; });
+    var lang = 'en';
+    try { lang = window.localStorage.getItem('pspulse-lang') || 'en'; } catch (e) { lang = 'en'; }
+    if (lang !== 'es' && lang !== 'en') { lang = 'en'; }
+    var btn = null;
+    function translateNode(node, map, list) {
+        var t = node.nodeValue;
+        var orig = t;
+        var j;
+        for (j = 0; j < list.length; j++) {
+            var from = list[j];
+            var to = map[from];
+            if (t.indexOf(from) !== -1) { t = t.split(from).join(to); }
+        }
+        if (t !== orig) { node.nodeValue = t; }
+    }
+    function walk(node, map, list) {
+        var c;
+        for (c = 0; c < node.childNodes.length; c++) {
+            var child = node.childNodes[c];
+            if (child.nodeType === 3) {
+                if (btn && (child.parentNode === btn)) { continue; }
+                translateNode(child, map, list);
+            } else if (child.nodeType === 1) {
+                var tag = child.tagName;
+                if (tag === 'SCRIPT' || tag === 'STYLE') { continue; }
+                if (btn && child === btn) { continue; }
+                walk(child, map, list);
+            }
+        }
+    }
+    function applyLang(next) {
+        if (next === lang) { return; }
+        if (next === 'es') { walk(document.body, DICT, keys); }
+        else { walk(document.body, REV, revKeys); }
+        lang = next;
+        try { window.localStorage.setItem('pspulse-lang', lang); } catch (e) {}
+        if (btn) { btn.textContent = (lang === 'en') ? 'ES' : 'EN'; }
+        if (btn) { btn.setAttribute('aria-label', (lang === 'en') ? 'Switch language to Spanish' : 'Cambiar idioma a inglés'); }
+        try { document.documentElement.setAttribute('lang', lang); } catch (e) {}
+    }
+    btn = document.createElement('button');
+    btn.setAttribute('type', 'button');
+    btn.setAttribute('id', 'pspulse-lang');
+    btn.textContent = 'ES';
+    btn.style.cssText = 'position:fixed;top:10px;right:10px;z-index:2147483647;padding:6px 12px;border:1px solid #a294ff;border-radius:4px;background:#17151f;color:#f5f5f5;font:700 14px Consolas,monospace;cursor:pointer;';
+    btn.onfocus = function () { btn.style.outline = '2px solid #a294ff'; btn.style.outlineOffset = '2px'; };
+    btn.onblur = function () { btn.style.outline = 'none'; };
+    btn.onclick = function () { applyLang(lang === 'en' ? 'es' : 'en'); };
+    document.body.appendChild(btn);
+    if (lang === 'es') {
+        lang = 'en';
+        applyLang('es');
+    } else {
+        btn.textContent = 'ES';
+        btn.setAttribute('aria-label', 'Switch language to Spanish');
+    }
+})();
+</script>
 </body>
 </html>
