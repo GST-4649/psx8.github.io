@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/png" href="../pspulse.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSPULSE // PS4 7.00-8.52 HOST / PS4-HEN</title>
+    <style>
+        :root {
+            --bg: #151515;
+            --panel: #1c1c1c;
+            --panel-2: #242424;
+            --line: #2e2e2e;
+            --line-bright: #454545;
+            --text: #f5f5f5;
+            --muted: #b5b5b5;
+            --dim: #828282;
+            --accent: #a294ff;
+            --red: #ff9b9b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { background: var(--bg); }
+        html, body { min-height: 100%; }
+        body {
+            background-color: var(--bg);
+            background-image: linear-gradient(rgba(162, 148, 255, .05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(162, 148, 255, .05) 1px, transparent 1px);
+            background-size: 36px 36px;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            font: 17px/1.4 Consolas, "Liberation Mono", monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        a { color: inherit; }
+
+        .app { display: flex; flex: 1 0 auto; flex-direction: column; margin: 0 auto; padding: 14px 26px 12px; width: min(100% - 52px, 1220px); }
+
+        /* Top status bar */
+        .bar {
+            align-items: center;
+            border: 1px solid var(--line-bright);
+            display: flex;
+            font-size: 14px;
+            justify-content: space-between;
+            letter-spacing: .1em;
+            padding: 10px 16px;
+            text-transform: uppercase;
+        }
+        .bar b { color: var(--accent); font-weight: 400; }
+        .bar-fw { color: var(--dim); }
+        .bar-fw::before { color: var(--accent); content: "\25CF "; }
+
+        .layout { display: flex; flex: 1 0 auto; flex-direction: column; padding: 20px 0 0; }
+
+        /* Header */
+        .kicker { color: var(--accent); font-size: 14px; letter-spacing: .14em; margin: 0 0 12px; }
+        h1 { font-size: clamp(34px, 5vw, 56px); font-weight: 400; letter-spacing: -.07em; line-height: 1; margin: 0; }
+        h1 em { color: var(--accent); font-style: normal; }
+        .sub { color: var(--muted); font-size: 17px; margin: 13px 0 0; max-width: 720px; }
+        .boot { color: var(--dim); font-size: 14px; list-style: none; margin: 12px 0 0; }
+        .boot li { margin: 3px 0; }
+        .boot b { color: var(--accent); font-weight: 400; }
+        .fw-display { border-left: 2px solid var(--accent); color: var(--text); display: inline-block; font-size: 15px; margin-top: 12px; padding: 5px 10px; }
+
+        /* Status */
+        .status {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            margin-top: 20px;
+            padding: 14px 16px;
+        }
+        /* loader.js toggles these two classes on #notify - keep both defined */
+        .notification, .notification2 {
+            background: var(--panel-2);
+            border: 1px solid var(--line-bright);
+            color: var(--text);
+            min-height: 42px;
+            padding: 10px 14px;
+        }
+        #log { color: var(--text); font-size: 16px; line-height: 1.45; }
+        #log h1 { color: var(--text) !important; font-size: 16px; font-weight: 400; line-height: 1.45; margin: 0; }
+        #console { display: none !important; }
+        .jailbreak-status {
+            border-left: 2px solid var(--accent);
+            color: var(--accent);
+            font-size: 17px;
+            margin-top: 10px;
+            padding: 4px 10px;
+        }
+        .status-meta {
+            align-items: center;
+            border-top: 1px solid var(--line);
+            color: var(--dim);
+            display: flex;
+            flex-wrap: wrap;
+            font-size: 14px;
+            gap: 10px 16px;
+            margin-top: 10px;
+            padding-top: 10px;
+        }
+        .status-pass { color: var(--accent); }
+        .status-fail { color: var(--red); }
+
+        /* Controls */
+        .controls { border: 1px solid var(--line); margin-top: 14px; padding: 14px; }
+        .section-title {
+            border-bottom: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 14px;
+            letter-spacing: .12em;
+            margin-bottom: 11px;
+            padding: 0 4px 10px;
+            text-transform: uppercase;
+        }
+        .grid { display: grid; gap: 8px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .grid button {
+            background: var(--panel);
+            border: 1px solid var(--line-bright);
+            color: var(--text);
+            cursor: pointer;
+            font: inherit;
+            min-height: 48px;
+            padding: 10px 14px;
+            text-align: left;
+        }
+        .grid button:hover, .grid button:focus {
+            background: var(--panel-2);
+            border-color: var(--accent);
+            color: var(--accent);
+            outline: 0;
+        }
+        .grid button:focus { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+
+
+        /* Footer */
+        .foot {
+            border-top: 1px solid var(--line);
+            color: var(--dim);
+            font-size: 13px;
+            margin-top: 16px;
+            padding: 12px 4px 2px;
+            text-align: center;
+        }
+        .foot a { color: var(--muted); }
+        .foot a:hover, .foot a:focus { color: var(--accent); }
+
+        @media (max-width: 820px) {
+            body { overflow: auto; }
+            .app { padding: 8px 10px; width: min(100% - 20px, 560px); }
+            .bar { font-size: 12px; padding: 8px 12px; }
+            .layout { padding-top: 14px; }
+            h1 { font-size: 38px; }
+            .sub { font-size: 16px; }
+            .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 430px) {
+            .grid { grid-template-columns: 1fr; }
+            h1 { font-size: 34px; }
+        }
+    </style>
+    <script>
+        if (window.applicationCache && window.applicationCache.status == 0) {
+            window.location.replace("cache-hen.html");
+        }
+    </script>
+    <script defer src="payloads.js"></script>
+    <script defer src="loader-hen.js"></script>
+    <script type="module" src="alert-hen.mjs"></script>
+</head>
+
+<body onload="if (window.ps4FirmwareSupported) load_exploit();">
+    <div class="app">
+        <header class="bar">
+            <span><b>PSPULSE</b> // ps4 hosts</span>
+            <span class="bar-fw">fw 7.00-8.52 ready</span>
+        </header>
+
+        <main class="layout">
+            <p class="kicker">$ ./launch --psfree-7xx</p>
+            <h1>PSFree <em>7.00-8.52</em> host</h1>
+            <p class="sub">Online and offline Lapse auto PS4-HEN by PlayStation Pulse.</p>
+            <ul class="boot">
+                <li>[ <b>ok</b> ] psfree 1.7 chain ready</li>
+                <li>[ <b>ok</b> ] ps4-hen v2.2.0 beta staged</li>
+                <li>[ <b>ok</b> ] offline cache ready</li>
+            </ul>
+            <p class="fw-display">FW - <span id="PS4fw"></span></p>
+
+            <div class="status">
+                <div id="notify" class="notification"><div id="log"></div></div>
+                <pre id="console" style="display:none" aria-hidden="true"></pre>
+                <div class="jailbreak-status" id="msgs2">Ready to Jailbreak</div>
+                <div class="status-meta">
+                    <span class="status-pass">Successful attempts: <span id="passCounter">0</span></span>
+                    <span class="status-fail">Unsuccessful attempts: <span id="failCounter">0</span></span>
+                </div>
+            </div>
+
+            <section class="controls">
+                <div class="section-title">Payloads</div>
+                <div class="grid">
+                    <button onclick="load_PSFreeFix()" onMouseOver="document.getElementById('msgs2').innerHTML='PSFree Fix - Fixes PS4 PSFree exploit issues'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">PSFree Fix</button>
+                    <button onclick="load_ftp()" onMouseOver="document.getElementById('msgs2').innerHTML='FTP Server - Start FTP server for file access'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">FTP Server</button>
+                    <button onclick="load_ps4debug()" onMouseOver="document.getElementById('msgs2').innerHTML='PS4Debug - Enable debugging features'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">PS4Debug</button>
+                    <button onclick="load_app2usb()" onMouseOver="document.getElementById('msgs2').innerHTML='App2USB - Transfer applications to USB storage'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">App2USB</button>
+                    <button onclick="load_backup()" onMouseOver="document.getElementById('msgs2').innerHTML='Backup - Backup system data to USB'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">Backup</button>
+                    <button onclick="load_restore()" onMouseOver="document.getElementById('msgs2').innerHTML='Restore - Restore system data from USB'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">Restore</button>
+                    <button onclick="load_disable_updates()" onMouseOver="document.getElementById('msgs2').innerHTML='Disable Updates - Block system updates'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">Disable Updates</button>
+                    <button onclick="load_enable_updates()" onMouseOver="document.getElementById('msgs2').innerHTML='Enable Updates - Allow system updates'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">Enable Updates</button>
+                    <button onclick="load_appcache_install()" onMouseOver="document.getElementById('msgs2').innerHTML='AppCache Install - Install application cache'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">AppCache Install</button>
+                    <button onclick="load_history_blocker()" onMouseOver="document.getElementById('msgs2').innerHTML='History Blocker - Block browser history tracking'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">History Blocker</button>
+                    <button onclick="load_pup_decrypt()" onMouseOver="document.getElementById('msgs2').innerHTML='PUP Decrypt - Decrypt PS4 update files'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">PUP Decrypt</button>
+                    <button onclick="load_rif_renamer()" onMouseOver="document.getElementById('msgs2').innerHTML='RIF Renamer - Manage license files'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">RIF Renamer</button>
+                    <button onclick="load_webrte()" onMouseOver="document.getElementById('msgs2').innerHTML='WebRTE - Real-time editing features'" onmouseout="document.getElementById('msgs2').innerHTML='Ready to Jailbreak'">WebRTE</button>
+                </div>
+            </section>
+
+
+        </main>
+    </div>
+
+    <script>
+// Firmware detection
+        UA = navigator.userAgent.substring(navigator.userAgent.indexOf("6.72 (") + 28, navigator.userAgent.indexOf(") Apple"));
+        // 7.xx
+        if (UA == "layStation 4/7.00") UA = "7.00";
+        if (UA == "layStation 4/7.01") UA = "7.01";
+        if (UA == "layStation 4/7.02") UA = "7.02";
+        if (UA == "layStation 4/7.50") UA = "7.50";
+        if (UA == "layStation 4/7.51") UA = "7.51";
+        if (UA == "layStation 4/7.55") UA = "7.55";
+        // 8.xx
+        if (UA == "layStation 4/8.00") UA = "8.00";
+        if (UA == "layStation 4/8.01") UA = "8.01";
+        if (UA == "layStation 4/8.03") UA = "8.03";
+        if (UA == "layStation 4/8.50") UA = "8.50";
+        if (UA == "layStation 4/8.52") UA = "8.52";
+
+        var supportedFW = ["7.00", "7.01", "7.02", "7.50", "7.51", "7.55", "8.00", "8.01", "8.03", "8.50", "8.52"];
+        window.ps4FirmwareSupported = supportedFW.indexOf(UA) !== -1;
+        if (!window.ps4FirmwareSupported)
+            alert("This Is For PS4 FW 7.xx - 8.xx Only!");
+        document.getElementById("PS4fw").innerHTML = "" + UA + "";
+
+        // Statistics initialization
+        if (localStorage.passcount == null || localStorage.passcount == undefined) localStorage.passcount = 0;
+        if (localStorage.failcount == null || localStorage.failcount == undefined) localStorage.failcount = 0;
+
+        // Update counters on page load
+        if (document.getElementById("passCounter")) {
+            document.getElementById("passCounter").innerHTML = localStorage.passcount;
+        }
+        if (document.getElementById("failCounter")) {
+            document.getElementById("failCounter").innerHTML = localStorage.failcount;
+        }
+    </script>
+
+<!-- PSPulse support link: intentionally lightweight for the PS4 browser. -->
+<script>
+/* PSPulse language toggle: EN / ES. Plain ES5 for the PS4 browser. Offline, no external service. */
+(function () {
+    var DICT = {"Pick the host matching the firmware installed on your PlayStation 4.": "Elige el host que coincida con el firmware instalado en tu PlayStation 4.", "Select the GoldHEN version to cache and use with the PSFree host.": "Selecciona la versión de GoldHEN para guardar en caché y usar con el host PSFree.", "Select the GoldHEN version to cache and use with the PSFree 9.xx host.": "Selecciona la versión de GoldHEN para guardar en caché y usar con el host PSFree 9.xx.", "Select the GoldHEN version to cache and use. The CSSFontFace host supports PS4 firmware 6.00-11.02.": "Selecciona la versión de GoldHEN para guardar en caché y usar. El host CSSFontFace es compatible con el firmware 6.00-11.02 de PS4.", "Latest release with improved stability, new features, and better compatibility. Recommended for most users.": "Última versión con mayor estabilidad, nuevas funciones y mejor compatibilidad. Recomendada para la mayoría de usuarios.", "Previous stable release with proven reliability. Choose this if the latest version causes issues or you prefer maximum stability.": "Versión estable anterior con fiabilidad comprobada. Elígela si la última versión causa problemas o prefieres la máxima estabilidad.", "WebKit research host by PlayStation Pulse.": "Host de investigación WebKit de PlayStation Pulse.", "WebKit + afterglow kernel host by PlayStation Pulse.": "Host de WebKit y kernel afterglow de PlayStation Pulse.", "Offline auto GoldHEN loader by PlayStation Pulse.": "Cargador automático de GoldHEN sin conexión de PlayStation Pulse.", "Online and offline Lapse auto PS4-HEN by PlayStation Pulse.": "GoldHEN automático Lapse en línea y sin conexión de PlayStation Pulse.", "8 host routes detected": "8 rutas de host detectadas", "checking offline menu cache": "comprobando la caché del menú sin conexión", "Checking offline cache...": "Comprobando la caché sin conexión...", "Initializing cache system...": "Inicializando el sistema de caché...", "Loading.. Please Wait !!!": "Cargando... Por favor espera !!!", "Loading... Please Wait": "Cargando... Por favor espera", "loading jailbreak...": "cargando jailbreak...", "loading lapse chain...": "cargando cadena lapse...", "loading poops chain...": "cargando cadena poops...", "detecting firmware...": "detectando firmware...", "downloading host files": "descargando archivos del host", "webkit chain ready": "cadena webkit lista", "slopkit chain ready": "cadena slopkit lista", "afterglow kernel stage ready": "etapa del kernel afterglow lista", "afterglow chain ready": "cadena afterglow lista", "ps4-hen v2.2.0 beta staged": "goldhen v2.4b18.14 preparado", "goldhen v2.4b18.10 staged": "goldhen v2.4b18.10 preparado", "offline cache ready": "caché sin conexión lista", "exploit chain ready": "cadena de exploit lista", "psfree 1.7 chain ready": "cadena psfree 1.7 lista", "cssfontface chain ready": "cadena cssfontface lista", "2 builds available": "2 versiones disponibles", "Available versions": "Versiones disponibles", "Available routes": "Rutas disponibles", "Ready. Awaiting execution...": "Listo. Esperando ejecución...", "Ready to Jailbreak": "Listo para Jailbreak", "Successful attempts:": "Intentos exitosos:", "Unsuccessful attempts:": "Intentos fallidos:", "Dedicated host // utility payloads": "Host dedicado // payloads de utilidad", "Afterglow GoldHEN // offline host": "Afterglow GoldHEN // host sin conexión", "SlopKit GoldHEN // offline host": "SlopKit GoldHEN // host sin conexión", "SlopKit WebKit // current build": "SlopKit WebKit // versión actual", "offline cache": "caché sin conexión", "cache update": "actualización de caché", "Exploit output": "Salida del exploit", "Exploit control": "Control del exploit", "Kernel chain": "Cadena del kernel", "Auto Jailbreak": "Jailbreak automático", "AppCache Install": "Instalar AppCache", "History Blocker": "Bloqueador de historial", "Disable Updates": "Desactivar actualizaciones", "Enable Updates": "Activar actualizaciones", "FTP Server": "Servidor FTP", "Kernel Clock": "Reloj del kernel", "Running on:": "Ejecutándose en:", "[ SELECT ]": "[ SELECCIONAR ]", "Choose": "Elige", "version": "versión", "Latest": "Última", "Stable": "Estable", "Reload": "Recargar", "Backup": "Copia de seguridad", "Restore": "Restaurar", "Pass:": "Éxitos:", "Fail:": "Fallos:", "Loading": "Cargando", "ready": "listo", "move": "mover", "select": "seleccionar"};
+    var keys = [];
+    var k;
+    for (k in DICT) { if (DICT.hasOwnProperty(k)) { keys.push(k); } }
+    keys.sort(function (a, b) { return b.length - a.length; });
+    var REV = {};
+    var i;
+    for (i = 0; i < keys.length; i++) { REV[DICT[keys[i]]] = keys[i]; }
+    var revKeys = [];
+    for (k in REV) { if (REV.hasOwnProperty(k)) { revKeys.push(k); } }
+    revKeys.sort(function (a, b) { return b.length - a.length; });
+    var lang = 'en';
+    try { lang = window.localStorage.getItem('pspulse-lang') || 'en'; } catch (e) { lang = 'en'; }
+    if (lang !== 'es' && lang !== 'en') { lang = 'en'; }
+    var btn = null;
+    function translateNode(node, map, list) {
+        var t = node.nodeValue;
+        var orig = t;
+        var j;
+        for (j = 0; j < list.length; j++) {
+            var from = list[j];
+            var to = map[from];
+            if (t.indexOf(from) !== -1) { t = t.split(from).join(to); }
+        }
+        if (t !== orig) { node.nodeValue = t; }
+    }
+    function walk(node, map, list) {
+        var c;
+        for (c = 0; c < node.childNodes.length; c++) {
+            var child = node.childNodes[c];
+            if (child.nodeType === 3) {
+                if (btn && (child.parentNode === btn)) { continue; }
+                translateNode(child, map, list);
+            } else if (child.nodeType === 1) {
+                var tag = child.tagName;
+                if (tag === 'SCRIPT' || tag === 'STYLE') { continue; }
+                if (btn && child === btn) { continue; }
+                walk(child, map, list);
+            }
+        }
+    }
+    function applyLang(next) {
+        if (next === lang) { return; }
+        if (next === 'es') { walk(document.body, DICT, keys); }
+        else { walk(document.body, REV, revKeys); }
+        lang = next;
+        try { window.localStorage.setItem('pspulse-lang', lang); } catch (e) {}
+        if (btn) { btn.textContent = (lang === 'en') ? 'ES' : 'EN'; }
+        if (btn) { btn.setAttribute('aria-label', (lang === 'en') ? 'Switch language to Spanish' : 'Cambiar idioma a inglés'); }
+        try { document.documentElement.setAttribute('lang', lang); } catch (e) {}
+    }
+    btn = document.createElement('button');
+    btn.setAttribute('type', 'button');
+    btn.setAttribute('id', 'pspulse-lang');
+    btn.textContent = 'ES';
+    btn.style.cssText = 'position:fixed;top:10px;right:10px;z-index:2147483647;padding:6px 12px;border:1px solid #a294ff;border-radius:4px;background:#17151f;color:#f5f5f5;font:700 14px Consolas,monospace;cursor:pointer;';
+    btn.onfocus = function () { btn.style.outline = '2px solid #a294ff'; btn.style.outlineOffset = '2px'; };
+    btn.onblur = function () { btn.style.outline = 'none'; };
+    btn.onclick = function () { applyLang(lang === 'en' ? 'es' : 'en'); };
+    document.body.appendChild(btn);
+    if (lang === 'es') {
+        lang = 'en';
+        applyLang('es');
+    } else {
+        btn.textContent = 'ES';
+        btn.setAttribute('aria-label', 'Switch language to Spanish');
+    }
+})();
+</script>
+</body>
+
+</html>
