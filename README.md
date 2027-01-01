@@ -283,3 +283,5 @@ Cache the menu online, then install each required host/version cache online. Tes
 | `1300/payload.bin` | b18.14 (identical Git blob to latest) |
 
 The suffix `5` in historical filenames (`cache5.html`, `index5.html`, `loader5.js`, `PSPulse5.*`) identifies the previous-build route, now b18.10; it is not a b18.5 version label. Legacy selector input `v2.4b18.5` is normalized to `v2.4b18.10` before storage and navigation. Historical PS4-HEN annotations in firmware diagnostic notes do not determine which binary is loaded; current `1352/goldhen.bin` matches b18.14.
+
+*Changes in this fork were made with AI assistance. Review before use.*
